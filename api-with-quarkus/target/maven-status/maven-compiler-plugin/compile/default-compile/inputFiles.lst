@@ -1,0 +1,11 @@
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\dto\JogoDTO.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\dto\JogoResponseDTO.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\exception\GlobalExceptionHandler.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\exception\NotFoundException.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\GreetingResource.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\model\Jogo.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\MyEntity.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\repository\JogoRepository.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\resource\JogoResource.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\tech\ada\service\JogoService.java
+C:\ADA\Modulo3\api-with-quarkus\src\main\java\util\JsonFileUtil.java

@@ -1,0 +1,14 @@
+tech\ada\MyEntity.class
+tech\ada\service\JogoService$1.class
+tech\ada\exception\GlobalExceptionHandler.class
+util\JsonFileUtil$1.class
+tech\ada\exception\GlobalExceptionHandler$ErrorResponse.class
+tech\ada\GreetingResource.class
+tech\ada\dto\JogoDTO.class
+tech\ada\model\Jogo.class
+tech\ada\repository\JogoRepository.class
+tech\ada\resource\JogoResource.class
+tech\ada\dto\JogoResponseDTO.class
+tech\ada\exception\NotFoundException.class
+util\JsonFileUtil.class
+tech\ada\service\JogoService.class
