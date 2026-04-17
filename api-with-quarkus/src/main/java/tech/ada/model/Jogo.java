@@ -16,8 +16,11 @@ public class Jogo  extends PanacheEntityBase {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
     private String titulo;
+    @Column(nullable = false)
     private String genero;
+    @Column(nullable = false)
     private Double preco;
 
 }

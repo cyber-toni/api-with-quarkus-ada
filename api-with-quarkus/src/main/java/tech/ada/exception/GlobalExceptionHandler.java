@@ -5,14 +5,12 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
 @Provider
-public class GlobalExceptionHandler implements ExceptionMapper<RuntimeException> {
+public class GlobalExceptionHandler implements ExceptionMapper<Throwable> {
 
     @Override
-    public Response toResponse(RuntimeException ex) {
-        return Response.status(Response.Status.BAD_REQUEST)
-                .entity(new ErrorResponse(ex.getMessage()))
+    public Response toResponse(Throwable ex) {
+        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity(new ErrorResponse("Erro interno inesperado"))
                 .build();
     }
-
-    record ErrorResponse(String erro) {}
 }

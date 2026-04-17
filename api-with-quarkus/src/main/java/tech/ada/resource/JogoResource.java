@@ -1,9 +1,13 @@
 package tech.ada.resource;
 
 import tech.ada.dto.JogoDTO;
+import tech.ada.dto.JogoPageResponseDTO;
+import tech.ada.dto.JogoResponseDTO;
 import tech.ada.service.JogoService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -19,39 +23,38 @@ public class JogoResource {
     JogoService service;
 
     @GET
-    public Response listar(@QueryParam("page") @DefaultValue("0") int page,
-                           @QueryParam("size") @DefaultValue("10") int size) {
-        return Response.ok(service.listar(page, size)).build();
+    public JogoPageResponseDTO listar(@QueryParam("page") @DefaultValue("0") @Min(0) int page,
+                                      @QueryParam("size") @DefaultValue("10") @Min(1) int size) {
+        return service.listar(page, size);
+    }
+
+    @GET
+    @Path("/{id}")
+    public JogoResponseDTO buscarPorId(@PathParam("id") Long id) {
+        return service.buscarPorId(id);
     }
 
 
     @GET
     @Path("/titulo")
-    public Response listarPorTitulo(@QueryParam("titulo") String titulo,
-                                    @QueryParam("page") @DefaultValue("0") int page,
-                                    @QueryParam("size") @DefaultValue("10") int size) {
-
-        if (titulo == null || titulo.isBlank()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("O parâmetro 'titulo' é obrigatório.")
-                    .build();
-        }
-
-        return Response.ok(service.listarPorTitulo(titulo, page, size)).build();
+    public JogoPageResponseDTO listarPorTitulo(@QueryParam("titulo") @NotBlank String titulo,
+                                               @QueryParam("page") @DefaultValue("0") @Min(0) int page,
+                                               @QueryParam("size") @DefaultValue("10") @Min(1) int size) {
+        return service.listarPorTitulo(titulo, page, size);
     }
 
 
     @POST
     public Response criar(@Valid JogoDTO dto) {
-        service.salvar(dto);
-        return Response.status(Response.Status.CREATED).build();
+        return Response.status(Response.Status.CREATED)
+                .entity(service.salvar(dto))
+                .build();
     }
 
     @PUT
     @Path("/{id}")
-    public Response atualizar(@PathParam("id") Long id, @Valid JogoDTO dto) {
-        service.atualizar(id, dto);
-        return Response.ok().build();
+    public JogoResponseDTO atualizar(@PathParam("id") Long id, @Valid JogoDTO dto) {
+        return service.atualizar(id, dto);
     }
 
     @DELETE

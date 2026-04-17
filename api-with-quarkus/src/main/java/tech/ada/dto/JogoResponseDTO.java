@@ -1,6 +1,5 @@
 package tech.ada.dto;
 
-import io.smallrye.common.constraint.NotNull;
 import tech.ada.model.Jogo;
 
 public class JogoResponseDTO {
@@ -9,7 +8,7 @@ public class JogoResponseDTO {
     public String genero;
     public Double preco;
 
-    public static @NotNull JogoResponseDTO fromEntity(Jogo jogo){
+    public static JogoResponseDTO fromEntity(Jogo jogo){
         JogoResponseDTO dto = new JogoResponseDTO();
         dto.id = jogo.getId();
         dto.titulo = jogo.getTitulo();

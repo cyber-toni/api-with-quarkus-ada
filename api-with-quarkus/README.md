@@ -1,103 +1,511 @@
-# api-with-quarkus
+# API with Quarkus
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+API REST desenvolvida com Quarkus para gerenciar o recurso **Jogos**. O projeto foi estruturado para atender aos principais requisitos de uma API acadêmica/avaliativa:
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+- CRUD completo com `GET`, `POST`, `PUT` e `DELETE`
+- Validação de entrada com Bean Validation
+- Tratamento centralizado de erros com handlers dedicados
+- Listagem paginada
+- Persistência em banco H2
+- Cache de leitura com invalidação nas operações de escrita
+- Endpoint de importação a partir de arquivo JSON local
 
-## Running the application in dev mode
+## Visão geral
 
-You can run your application in dev mode that enables live coding using:
+O domínio escolhido foi **Jogo**, com os campos:
 
-```shell script
+- `id`
+- `titulo`
+- `genero`
+- `preco`
+
+O recurso principal está exposto em `/jogos` e segue uma estrutura simples, com separação entre:
+
+- **Resource**: camada HTTP / endpoints
+- **Service**: regras de negócio
+- **Repository**: acesso ao banco via Panache
+- **DTOs**: contratos de entrada e saída
+- **Exception Handlers**: padronização de respostas de erro
+
+## Stack técnica
+
+- Java 21
+- Quarkus 3.33.1
+- REST com Quarkus REST
+- Jackson para serialização JSON
+- Hibernate ORM with Panache
+- Bean Validation
+- Cache do Quarkus
+- Banco H2 em arquivo local
+
+## Estrutura do projeto
+
+```text
+src/main/java
+├── tech/ada/resource        # Endpoints REST
+├── tech/ada/service         # Regras de negócio
+├── tech/ada/repository      # Acesso ao banco
+├── tech/ada/model           # Entidade JPA
+├── tech/ada/dto             # DTOs de request/response
+└── tech/ada/exception       # Tratamento de exceções
+
+src/main/resources
+├── application.properties   # Configuração da aplicação
+├── import.sql               # Script de carga inicial
+└── jogos.json               # Dados usados na importação
+
+src/test/java
+└── tech/ada                 # Testes de integração da API
+```
+
+## Como executar
+
+### Pré-requisitos
+1. Rode `.\mvnw.cmd quarkus:dev`
+- Maven wrapper disponível no projeto
+
+### Modo desenvolvimento
+
+No Windows:
+
+```powershell
+.\mvnw.cmd quarkus:dev
+```
+
+No Linux/macOS:
+
+```bash
 ./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+A aplicação sobe em:
 
-## Packaging and running the application
+- `http://localhost:8080`
 
-The application can be packaged using:
+O Dev UI do Quarkus fica disponível em:
 
-```shell script
-./mvnw package
+- `http://localhost:8080/q/dev/`
+
+### Build da aplicação
+
+```powershell
+.\mvnw.cmd package
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+Isso gera o artefato executável em `target/quarkus-app/`.
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+Para executar o JAR empacotado:
 
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```powershell
+java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+### Testes
 
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
+```powershell
+.\mvnw.cmd test
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+## Banco de dados
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
+O projeto usa **H2 em modo arquivo**:
+
+- URL: `jdbc:h2:file:./data/jogos`
+- Usuário: `sa`
+- Senha: `sa`
+
+Configuração principal em [src/main/resources/application.properties](src/main/resources/application.properties).
+
+### Observação importante sobre persistência
+
+Embora o H2 esteja configurado em arquivo, o Hibernate está com `drop-and-create`:
+
+```properties
+quarkus.hibernate-orm.database.generation=drop-and-create
 ```
 
-You can then execute your native executable with: `./target/api-with-quarkus-1.0.0-SNAPSHOT-runner`
+Isso significa que a estrutura do banco é recriada quando a aplicação inicia. Na prática:
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+- o arquivo físico do banco existe em disco
+- a estrutura é recriada a cada startup
+- os dados podem ser repovoados pelo endpoint de importação
 
-## Related Guides
+## Modelo de domínio
 
-- REST ([guide](https://quarkus.io/guides/rest)): A Jakarta REST implementation utilizing build time processing and Vert.x. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it.
-- JDBC Driver - H2 ([guide](https://quarkus.io/guides/datasource)): Connect to the H2 database via JDBC
-- Hibernate Validator ([guide](https://quarkus.io/guides/validation)): Validate object properties (field, getter) and method parameters for your beans (REST, CDI, Jakarta Persistence)
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplify your persistence code for Hibernate ORM via the active record or the repository pattern
+### Entidade `Jogo`
 
-## Provided Code
+Campos persistidos:
 
-### Hibernate ORM
+- `id` - chave primária gerada automaticamente
+- `titulo` - obrigatório
+- `genero` - obrigatório
+- `preco` - obrigatório
 
-Create your first JPA entity
+### DTO de entrada
 
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
+O request body para criação e atualização usa `JogoDTO`:
 
+- `titulo` com `@NotBlank`
+- `genero` com `@NotBlank`
+- `preco` com `@NotNull` e `@Positive`
 
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
+### DTO de saída
 
+As respostas individuais usam `JogoResponseDTO`.
 
-### REST
+A listagem paginada usa `JogoPageResponseDTO`, com o formato:
 
-Easily start your REST Web Services
+```json
+{
+	"totalPaginas": 20,
+	"totalElementos": 194,
+	"quantidadeItensPorPagina": 10,
+	"pagina": 0,
+	"produtos": [
+		{
+			"id": 1,
+			"titulo": "Stardew Valley",
+			"genero": "RPG",
+			"preco": 59.9
+		}
+	]
+}
+```
 
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+## Endpoints da API
 
+Base URL:
 
+- `http://localhost:8080/jogos`
 
-### Rodando a aplicação
+### Listar jogos com paginação
 
-No Postman coloque:
-http://localhost:8080/jogos/importar
-Para importar do JSON os jogos e cadastra-los
+`GET /jogos?page=0&size=10`
 
-http://localhost:8080/jogos/titulo?titulo=stardew&page=0&size=15
+Parâmetros:
 
-Para  todos:
-http://localhost:8080/jogos
+- `page`: índice da página, começando em `0`
+- `size`: quantidade de itens por página, maior que `0`
 
-Listar por titulo:
-http://localhost:8080/jogos/titulo?titulo=stardew&page=0&size=15
+Exemplo:
 
-Listar por id:
-http://localhost:8080/jogos/{id}
+```http
+GET /jogos?page=0&size=10
+```
 
-ATUALIZAR/DELETAR: (PUT/DELETE) 
-http://localhost:8080/jogos/{id}
+Resposta:
+
+```json
+{
+	"totalPaginas": 2,
+	"totalElementos": 15,
+	"quantidadeItensPorPagina": 10,
+	"pagina": 0,
+	"produtos": [
+		{
+			"id": 1,
+			"titulo": "Stardew Valley",
+			"genero": "RPG",
+			"preco": 59.9
+		}
+	]
+}
+```
+
+### Buscar jogo por id
+
+`GET /jogos/{id}`
+
+Exemplo:
+
+```http
+GET /jogos/1
+```
+
+Resposta:
+
+```json
+{
+	"id": 1,
+	"titulo": "Stardew Valley",
+	"genero": "RPG",
+	"preco": 59.9
+}
+```
+
+### Buscar por título
+
+`GET /jogos/titulo?titulo=stardew&page=0&size=10`
+
+Esse endpoint faz busca textual parcial e não diferencia maiúsculas/minúsculas.
+
+Exemplo:
+
+```http
+GET /jogos/titulo?titulo=stardew&page=0&size=10
+```
+
+### Criar jogo
+
+`POST /jogos`
+
+Body:
+
+```json
+{
+	"titulo": "Stardew Valley",
+	"genero": "RPG",
+	"preco": 59.9
+}
+```
+
+Resposta de sucesso:
+
+- Status: `201 Created`
+- Corpo com o objeto criado
+
+### Atualizar jogo
+
+`PUT /jogos/{id}`
+
+Body:
+
+```json
+{
+	"titulo": "Stardew Valley Deluxe",
+	"genero": "RPG",
+	"preco": 79.9
+}
+```
+
+Resposta de sucesso:
+
+- Status: `200 OK`
+- Corpo com o objeto atualizado
+
+### Remover jogo
+
+`DELETE /jogos/{id}`
+
+Resposta de sucesso:
+
+- Status: `204 No Content`
+
+### Importar jogos do JSON local
+
+`POST /jogos/importar`
+
+Esse endpoint lê o arquivo `src/main/resources/jogos.json` e persiste os registros no banco.
+
+Exemplo de uso:
+
+```http
+POST /jogos/importar
+```
+
+Resposta:
+
+```text
+Importação concluída com sucesso. Jogos importados: 10
+```
+
+## Validação de requests
+
+O projeto usa Bean Validation para validar os dados recebidos pela API.
+
+### Regras aplicadas em `JogoDTO`
+
+- `titulo` não pode ser vazio
+- `genero` não pode ser vazio
+- `preco` é obrigatório e deve ser maior que zero
+
+### Validação de query params
+
+Os parâmetros de paginação também são validados:
+
+- `page` deve ser maior ou igual a `0`
+- `size` deve ser maior que `0`
+
+### Exemplo de erro de validação
+
+```json
+{
+	"erros": [
+		"must not be blank",
+		"must be greater than 0"
+	]
+}
+```
+
+## Tratamento de erros
+
+O projeto possui handlers específicos para padronizar as respostas.
+
+### `404 Not Found`
+
+Quando um jogo não existe, a API responde com:
+
+```json
+{
+	"erro": "Jogo não encontrado"
+}
+```
+
+### `400 Bad Request`
+
+Quando uma validação falha, a API responde com:
+
+```json
+{
+	"erros": [
+		"must not be blank",
+		"must be greater than 0"
+	]
+}
+```
+
+### `500 Internal Server Error`
+
+Erros inesperados caem no handler genérico:
+
+```json
+{
+	"erro": "Erro interno inesperado"
+}
+```
+
+## Cache
+
+O endpoint de listagem `GET /jogos` usa cache com `@CacheResult`.
+
+As operações que alteram o estado da aplicação invalidam o cache com `@CacheInvalidateAll`:
+
+- criação
+- atualização
+- exclusão
+- importação
+
+### Motivação técnica
+
+Isso evita recomputar a mesma listagem em requisições repetidas, mas garante que qualquer alteração reflita no próximo acesso.
+
+## Persistência
+
+O acesso ao banco é feito com **Panache Repository**.
+
+### Repository
+
+`JogoRepository` encapsula:
+
+- leitura geral com paginação
+- busca por título usando `LIKE` com `LOWER`
+
+### Serviço
+
+`JogoService` concentra a lógica de negócio:
+
+- mapeia DTOs para entidade
+- trata recurso inexistente
+- aplica cache nas leituras
+- invalida cache nas escritas
+- executa importação local
+
+## Testes
+
+O projeto possui testes de integração para a API de jogos.
+
+Coberturas principais:
+
+- criação de jogo
+- listagem paginada
+- busca por id
+- atualização
+- remoção
+- validação de payload
+- validação de query param
+
+### Observação sobre o teste de integração antigo
+
+O teste `GreetingResourceIT` foi desativado porque depende do artefato empacotado do Quarkus e não faz parte da validação principal deste projeto.
+
+## Exemplos práticos de uso
+
+### 1. Importar dados iniciais
+
+```http
+POST /jogos/importar
+```
+
+### 2. Listar os jogos importados
+
+```http
+GET /jogos?page=0&size=10
+```
+
+### 3. Criar manualmente um jogo
+
+```http
+POST /jogos
+Content-Type: application/json
+
+{
+	"titulo": "Hades",
+	"genero": "Roguelike",
+	"preco": 89.9
+}
+```
+
+### 4. Atualizar o jogo criado
+
+```http
+PUT /jogos/1
+Content-Type: application/json
+
+{
+	"titulo": "Hades II",
+	"genero": "Roguelike",
+	"preco": 99.9
+}
+```
+
+### 5. Remover o jogo
+
+```http
+DELETE /jogos/1
+```
+
+## Decisões técnicas do projeto
+
+### Por que Jogos?
+
+O domínio de jogos já estava parcialmente estruturado, o que permitiu focar no que o enunciado pede sem reinventar a aplicação.
+
+### Por que H2 em arquivo?
+
+Facilita a avaliação local e simplifica a inicialização do ambiente sem depender de infraestrutura externa.
+
+### Por que cache apenas na listagem?
+
+A listagem tende a ser o ponto mais acessado e o mais caro em comparação às operações de escrita.
+
+### Por que handlers separados?
+
+Separar `404`, `400` e erro genérico deixa a API mais previsível e facilita a correção pelo consumidor da API.
+
+## Possíveis extensões futuras
+
+- Integração com API pública para importação de jogos/produtos
+- Paginação com filtros adicionais
+- Ordenação por campo
+- Migração para banco externo como PostgreSQL
+- Documentação OpenAPI/Swagger
+
+## Resumo rápido
+
+Se você quiser testar a aplicação rapidamente:
+
+1. Rode `.\mvnw.cmd quarkus:dev`
+2. Chame `POST /jogos/importar`
+3. Liste com `GET /jogos?page=0&size=10`
+4. Teste criação, atualização e exclusão de registros
 

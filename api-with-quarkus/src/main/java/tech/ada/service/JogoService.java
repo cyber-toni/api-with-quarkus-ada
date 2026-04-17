@@ -1,18 +1,17 @@
 package tech.ada.service;
 
+import io.quarkus.cache.CacheResult;
+import io.quarkus.cache.CacheInvalidateAll;
+import io.quarkus.panache.common.Page;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import tech.ada.dto.JogoDTO;
+import tech.ada.dto.JogoPageResponseDTO;
 import tech.ada.dto.JogoResponseDTO;
 import tech.ada.exception.NotFoundException;
 import tech.ada.model.Jogo;
 import tech.ada.repository.JogoRepository;
-
-import io.quarkus.cache.CacheResult;
-import io.quarkus.cache.CacheInvalidateAll;
-import io.quarkus.panache.common.Page;
-
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import util.JsonFileUtil;
 
 import java.util.List;
@@ -23,45 +22,57 @@ public class JogoService {
     @Inject
     JogoRepository repository;
 
-    //Cria cache ao listar
     @CacheResult(cacheName = "jogos")
-    public Object listar(int page, int size) {
+    public JogoPageResponseDTO listar(int page, int size) {
         var jogos = repository.findAll().page(Page.of(page, size));
 
-        return new Object() {
-            public final long totalPaginas = jogos.pageCount();
-            public final long totalElementos = jogos.count();
-            public final int quantidadeItensPorPagina = size;
-            public final int pagina = page;
-            public final Object jogosLista = jogos.list();
-        };
+        return new JogoPageResponseDTO(
+                jogos.pageCount(),
+                jogos.count(),
+                size,
+                page,
+                jogos.list().stream().map(JogoResponseDTO::fromEntity).toList()
+        );
     }
 
 
-    public List<JogoResponseDTO> listarPorTitulo(String titulo, int page, int size) {
-        return repository.findByTitulo(titulo, page, size)
-                .stream()
-                .map(JogoResponseDTO::fromEntity)
-                .toList();
+    public JogoPageResponseDTO listarPorTitulo(String titulo, int page, int size) {
+        var jogos = repository.findByTituloQuery(titulo).page(Page.of(page, size));
+
+        return new JogoPageResponseDTO(
+                jogos.pageCount(),
+                jogos.count(),
+                size,
+                page,
+                jogos.list().stream().map(JogoResponseDTO::fromEntity).toList()
+        );
     }
 
+    public JogoResponseDTO buscarPorId(Long id) {
+        Jogo jogo = repository.findById(id);
 
-    //Invalida cache ao salvar.
+        if (jogo == null) {
+            throw new NotFoundException("Jogo não encontrado");
+        }
+
+        return JogoResponseDTO.fromEntity(jogo);
+    }
+
     @Transactional
     @CacheInvalidateAll(cacheName = "jogos")
-    public void salvar(JogoDTO dto) {
+    public JogoResponseDTO salvar(JogoDTO dto) {
         Jogo jogo = new Jogo();
         jogo.setTitulo(dto.titulo);
         jogo.setGenero(dto.genero);
         jogo.setPreco(dto.preco);
 
-        repository.persist(jogo);
+        repository.persistAndFlush(jogo);
+        return JogoResponseDTO.fromEntity(jogo);
     }
 
-    //Invalida cache ao atualizar
     @Transactional
     @CacheInvalidateAll(cacheName = "jogos")
-    public void atualizar(Long id, JogoDTO dto) {
+    public JogoResponseDTO atualizar(Long id, JogoDTO dto) {
         Jogo jogo = repository.findById(id);
 
         if (jogo == null) {
@@ -71,9 +82,10 @@ public class JogoService {
         jogo.setTitulo(dto.titulo);
         jogo.setGenero(dto.genero);
         jogo.setPreco(dto.preco);
+
+        return JogoResponseDTO.fromEntity(jogo);
     }
 
-    //Invaldia o cache ao deletar
     @Transactional
     @CacheInvalidateAll(cacheName = "jogos")
     public void deletar(Long id) {
