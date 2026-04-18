@@ -3,6 +3,7 @@ package tech.ada.resource;
 import tech.ada.dto.JogoDTO;
 import tech.ada.service.JogoService;
 import jakarta.inject.Inject;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -42,6 +43,7 @@ public class JogoResource {
 
 
     @POST
+    @RolesAllowed("admin")
     public Response criar(@Valid JogoDTO dto) {
         service.salvar(dto);
         return Response.status(Response.Status.CREATED).build();
@@ -72,6 +74,7 @@ public class JogoResource {
 
     @POST
     @Path("/importar")
+    @RolesAllowed("admin")
     public Response importar() {
         int quantidade = service.importarJogos();
 
