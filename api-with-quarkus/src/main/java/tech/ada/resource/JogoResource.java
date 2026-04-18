@@ -54,6 +54,14 @@ public class JogoResource {
         return Response.ok().build();
     }
 
+
+    @PATCH
+    @Path("/{id}")
+    public Response atualizarParcial(@PathParam("id") Long id, @Valid JogoDTO dto) {
+        service.atualizarParcial(id, dto);
+        return Response.ok().build();
+    }
+
     @DELETE
     @Path("/{id}")
     public Response deletar(@PathParam("id") Long id) {

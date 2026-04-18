@@ -96,4 +96,23 @@ public class JogoService {
 
         return jogos.size();
     }
+
+
+    public void atualizarParcial(Long id, JogoDTO dto) {
+        Jogo jogo = repository.findById(id);
+
+        if (jogo == null) {
+            throw new NotFoundException("Jogo não encontrado");
+        }
+
+        if (dto.titulo != null) {
+            jogo.setTitulo(dto.titulo);
+        }
+        if (dto.genero != null) {
+            jogo.setGenero(dto.genero);
+        }
+        if (dto.preco != null) {
+            jogo.setPreco(dto.preco);
+        }
+    }
 }
