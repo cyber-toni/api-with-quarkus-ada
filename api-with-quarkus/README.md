@@ -84,20 +84,32 @@ Easily start your REST Web Services
 ### Rodando a aplicação
 
 No Postman coloque:
-http://localhost:8080/jogos/importar
-Para importar do JSON os jogos e cadastra-los
 
-http://localhost:8080/jogos/titulo?titulo=stardew&page=0&size=15
+- `http://localhost:8080/jogos/importar`
+  - para importar do JSON os jogos e cadastrá-los
+- `http://localhost:8080/jogos`
+  - listar todos
+- `http://localhost:8080/jogos/titulo?titulo=stardew&page=0&size=15`
+  - listar por título
+- `http://localhost:8080/jogos/{id}`
+  - listar por id
+- `http://localhost:8080/jogos/{id}` (PUT/DELETE)
+  - atualizar/deletar
 
-Para  todos:
-http://localhost:8080/jogos
+### Segurança (Basic Auth)
 
-Listar por titulo:
-http://localhost:8080/jogos/titulo?titulo=stardew&page=0&size=15
+Endpoints de criação de jogo exigem perfil `admin`:
 
-Listar por id:
-http://localhost:8080/jogos/{id}
+- `POST /jogos`
+- `POST /jogos/importar`
 
-ATUALIZAR/DELETAR: (PUT/DELETE) 
-http://localhost:8080/jogos/{id}
+Conta admin padrão configurada para desenvolvimento:
+
+- usuário: `admin`
+- senha: `admin123`
+
+Usuário não-admin de exemplo:
+
+- usuário: `jogador`
+- senha: `123456`
 
