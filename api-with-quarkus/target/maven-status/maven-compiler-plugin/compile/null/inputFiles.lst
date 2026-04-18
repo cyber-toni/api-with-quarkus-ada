@@ -1,9 +1,0 @@
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/dto/JogoDTO.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/dto/JogoResponseDTO.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/exception/GlobalExceptionHandler.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/exception/NotFoundException.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/model/Jogo.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/repository/JogoRepository.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/resource/JogoResource.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/tech/ada/service/JogoService.java
-/home/joao/Projetos/Estudos/api-with-quarkus-ada/api-with-quarkus/src/main/java/util/JsonFileUtil.java
